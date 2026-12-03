@@ -17,18 +17,33 @@ class DailyNewsReport(BaseModel):
     updated_at: str = Field(description="리포트 생성 시각 (KST)")
     items: list[NewsSummary] = Field(description="요약된 주요 경제 뉴스 목록")
 
-def fetch_rss_articles(query: str = "경제 증시 금리 환율", limit: int = 8) -> list[dict]:
+def fetch_rss_articles(query: str = "경제 증시 금리 환율", limit: int = 10) -> list[dict]:
     encoded_query = quote(query)
-    rss_url = f"https://news.google.com/rss/search?q={encoded_query}&hl=ko&gl=KR&ceid=KR:ko"
+    rss_url = (
+        f"https://news.google.com/rss/search?q={encoded_query}&hl=ko&gl=KR&ceid=KR:ko"
+    )
     feed = feedparser.parse(rss_url)
-    return [
-        {
-            "title": entry.get("title", ""),
-            "link": entry.get("link", ""),
-            "published": entry.get("published", ""),
-        }
-        for entry in feed.entries[:limit]
-    ]
+
+    articles = []
+    for entry in feed.entries:
+        title = (entry.get("title") or "").strip()
+        link = (entry.get("link") or "").strip()
+        published = (entry.get("published") or "").strip()
+
+        if not title or not link.startswith("http"):
+            continue
+
+        articles.append(
+            {
+                "title": title,
+                "link": link,
+                "published": published,
+            }
+        )
+        if len(articles) >= limit:
+            break
+
+    return articles
 
 def summarize_articles_with_gemini(articles: list[dict]) -> dict:
     client = genai.Client()
