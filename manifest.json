@@ -1,0 +1,9 @@
+{
+  "name": "오늘의 경제 뉴스 요약",
+  "short_name": "경제요약",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "매일 아침 주요 경제 뉴스를 핵심 요약으로 보여주는 모바일 웹앱"
+}
